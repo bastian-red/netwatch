@@ -24,10 +24,11 @@ from flask_socketio import SocketIO  # noqa: E402
 
 from core.config import DetectConfig, DiscoveryConfig, MonitorConfig, NetwatchConfig  # noqa: E402
 from netwatch import NetWatch  # noqa: E402
+from ui.security import allowed_origins, resolve_secret_key, run_kwargs  # noqa: E402
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-netwatch")
-socketio = SocketIO(app, async_mode="threading", cors_allowed_origins="*")
+app.config["SECRET_KEY"] = resolve_secret_key()
+socketio = SocketIO(app, async_mode="threading", cors_allowed_origins=allowed_origins())
 
 
 class Session:
@@ -196,4 +197,4 @@ def on_connect():
 
 if __name__ == "__main__":
     _ensure_emitter()
-    socketio.run(app, host="127.0.0.1", port=5000, debug=False, allow_unsafe_werkzeug=True)
+    socketio.run(app, host="127.0.0.1", port=5000, debug=False, **run_kwargs("127.0.0.1"))

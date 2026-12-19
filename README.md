@@ -217,3 +217,11 @@ real-time data visualization, explainable heuristic detection design with a
 measurable precision/recall eval, dependency-injection for testing
 privileged/networked code offline, and paired offensive/defensive tooling
 under an explicit lab-only safety guard.
+
+## Dashboard security defaults
+
+Defaults live in `ui/security.py` and are covered by `tests/test_ui_security.py`:
+
+- **Origins**: Socket.IO accepts same-origin connections only. Add explicit origins with `DASHBOARD_ORIGINS=http://host:port,...`; `*` is refused.
+- **Secret key**: read from `SECRET_KEY`. If unset, a random per-process key is generated, never a fixed default.
+- **Bind**: the dashboard listens on loopback. A non-loopback host is refused unless `DASHBOARD_ALLOW_REMOTE=1` is set, and Werkzeug's dev server is only enabled on loopback, so remote exposure needs a production WSGI server.
