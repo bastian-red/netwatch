@@ -39,14 +39,22 @@ class _Clock:
 
 
 def _confusion(y_true: list[bool], y_pred: list[bool]) -> dict:
-    tp = sum(1 for t, p in zip(y_true, y_pred) if t and p)
-    fp = sum(1 for t, p in zip(y_true, y_pred) if not t and p)
-    tn = sum(1 for t, p in zip(y_true, y_pred) if not t and not p)
-    fn = sum(1 for t, p in zip(y_true, y_pred) if t and not p)
+    tp = sum(1 for t, p in zip(y_true, y_pred, strict=True) if t and p)
+    fp = sum(1 for t, p in zip(y_true, y_pred, strict=True) if not t and p)
+    tn = sum(1 for t, p in zip(y_true, y_pred, strict=True) if not t and not p)
+    fn = sum(1 for t, p in zip(y_true, y_pred, strict=True) if t and not p)
     precision = tp / (tp + fp) if (tp + fp) else 1.0
     recall = tp / (tp + fn) if (tp + fn) else 1.0
     f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else 0.0
-    return {"tp": tp, "fp": fp, "tn": tn, "fn": fn, "precision": precision, "recall": recall, "f1": f1}
+    return {
+        "tp": tp,
+        "fp": fp,
+        "tn": tn,
+        "fn": fn,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+    }
 
 
 def run_uptime_eval(seed: int, down_after_missed: int = 3) -> tuple[dict, list[dict]]:
@@ -65,7 +73,15 @@ def run_uptime_eval(seed: int, down_after_missed: int = 3) -> tuple[dict, list[d
             expected = host["expected_down"][tick]
             y_true.append(expected)
             y_pred.append(predicted)
-            rows.append({"kind": "uptime", "ip": ip, "tick": tick, "expected_down": expected, "predicted_down": predicted})
+            rows.append(
+                {
+                    "kind": "uptime",
+                    "ip": ip,
+                    "tick": tick,
+                    "expected_down": expected,
+                    "predicted_down": predicted,
+                }
+            )
 
     return _confusion(y_true, y_pred), rows
 
@@ -91,7 +107,12 @@ def run_arp_eval(seed: int) -> tuple[dict, list[dict]]:
     y_true = [record["malicious"] for record in records]
     y_pred = [flagged[record["ip"]] for record in records]
     rows = [
-        {"kind": "arp", "ip": record["ip"], "malicious": record["malicious"], "flagged": flagged[record["ip"]]}
+        {
+            "kind": "arp",
+            "ip": record["ip"],
+            "malicious": record["malicious"],
+            "flagged": flagged[record["ip"]],
+        }
         for record in records
     ]
     return _confusion(y_true, y_pred), rows
@@ -119,8 +140,13 @@ def main(argv: list[str] | None = None) -> int:
     print("\n=== ARP-spoof (MAC-flap) detection ===")
     print(json.dumps(arp_metrics, indent=2))
 
-    down_pass = down_metrics["recall"] >= args.recall_down and down_metrics["precision"] >= args.precision_down
-    arp_pass = arp_metrics["recall"] >= args.recall_arp and arp_metrics["precision"] >= args.precision_arp
+    down_pass = (
+        down_metrics["recall"] >= args.recall_down
+        and down_metrics["precision"] >= args.precision_down
+    )
+    arp_pass = (
+        arp_metrics["recall"] >= args.recall_arp and arp_metrics["precision"] >= args.precision_arp
+    )
 
     print(
         f"\nhost-down: {'PASS' if down_pass else 'FAIL'} "

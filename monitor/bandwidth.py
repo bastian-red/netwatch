@@ -61,7 +61,12 @@ class BandwidthMonitor:
             self._last[iface] = (now, rx_bytes, tx_bytes)
             samples.append(
                 BandwidthSample(
-                    iface=iface, ts=now, rx_bytes=rx_bytes, tx_bytes=tx_bytes, rx_bps=rx_bps, tx_bps=tx_bps
+                    iface=iface,
+                    ts=now,
+                    rx_bytes=rx_bytes,
+                    tx_bytes=tx_bytes,
+                    rx_bps=rx_bps,
+                    tx_bps=tx_bps,
                 )
             )
 

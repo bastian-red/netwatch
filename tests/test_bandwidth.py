@@ -25,13 +25,17 @@ def test_second_sample_computes_exact_rate():
 
 
 def test_multiple_interfaces_tracked_independently():
-    monitor = BandwidthMonitor(counters_fn=lambda: {"eth0": (100, 50), "wlan0": (200, 100)}, clock=lambda: 1.0)
+    monitor = BandwidthMonitor(
+        counters_fn=lambda: {"eth0": (100, 50), "wlan0": (200, 100)}, clock=lambda: 1.0
+    )
     samples = monitor.sample()
     assert {s.iface for s in samples} == {"eth0", "wlan0"}
 
 
 def test_only_iface_filter():
-    monitor = BandwidthMonitor(counters_fn=lambda: {"eth0": (100, 50), "wlan0": (200, 100)}, clock=lambda: 1.0)
+    monitor = BandwidthMonitor(
+        counters_fn=lambda: {"eth0": (100, 50), "wlan0": (200, 100)}, clock=lambda: 1.0
+    )
     samples = monitor.sample(only_iface="eth0")
     assert len(samples) == 1
     assert samples[0].iface == "eth0"

@@ -22,7 +22,8 @@ def icmp_ping(ip: str, timeout: float = 1.0) -> Optional[float]:
 
     Needs raw-socket privileges (root or CAP_NET_RAW).
     """
-    from scapy.all import ICMP, IP, sr1
+    from scapy.layers.inet import ICMP, IP
+    from scapy.sendrecv import sr1
 
     start = time.time()
     reply = sr1(IP(dst=ip) / ICMP(), timeout=timeout, verbose=False)

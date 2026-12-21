@@ -21,11 +21,14 @@ def _cfg(**overrides) -> DetectConfig:
 
 # --- host down / recovered -------------------------------------------------
 
+
 def test_host_down_fires_exactly_at_threshold():
     det = AlertDetector(_cfg(down_after_missed=3))
     alerts = []
     for i in range(3):
-        alerts += det.on_latency_sample(LatencySample(ip="10.0.0.1", ts=float(i), rtt_ms=None, method="tcp"))
+        alerts += det.on_latency_sample(
+            LatencySample(ip="10.0.0.1", ts=float(i), rtt_ms=None, method="tcp")
+        )
     kinds = [a.kind for a in alerts]
     assert kinds.count("host_down") == 1
 
@@ -34,7 +37,9 @@ def test_no_host_down_one_miss_short_of_threshold():
     det = AlertDetector(_cfg(down_after_missed=3))
     alerts = []
     for i in range(2):
-        alerts += det.on_latency_sample(LatencySample(ip="10.0.0.1", ts=float(i), rtt_ms=None, method="tcp"))
+        alerts += det.on_latency_sample(
+            LatencySample(ip="10.0.0.1", ts=float(i), rtt_ms=None, method="tcp")
+        )
     assert alerts == []
 
 
@@ -64,6 +69,7 @@ def test_host_down_cooldown_suppresses_repeat():
 
 # --- latency spike -----------------------------------------------------------
 
+
 def test_latency_spike_fires_above_baseline():
     det = AlertDetector(_cfg(latency_spike_min_samples=5, latency_spike_multiplier=3.0))
     for i in range(5):
@@ -84,17 +90,22 @@ def test_no_latency_spike_before_enough_baseline_samples():
     det = AlertDetector(_cfg(latency_spike_min_samples=5, latency_spike_multiplier=3.0))
     for i in range(3):
         det.on_latency_sample(LatencySample(ip="10.0.0.1", ts=float(i), rtt_ms=10.0, method="tcp"))
-    alerts = det.on_latency_sample(LatencySample(ip="10.0.0.1", ts=4.0, rtt_ms=1000.0, method="tcp"))
+    alerts = det.on_latency_sample(
+        LatencySample(ip="10.0.0.1", ts=4.0, rtt_ms=1000.0, method="tcp")
+    )
     assert alerts == []
 
 
 # --- bandwidth spike ----------------------------------------------------------
 
+
 def test_bandwidth_spike_fires_above_baseline():
     det = AlertDetector(_cfg(bandwidth_spike_min_samples=5, bandwidth_spike_multiplier=3.0))
     for i in range(5):
         det.on_bandwidth_sample(
-            BandwidthSample(iface="eth0", ts=float(i), rx_bytes=0, tx_bytes=0, rx_bps=1000.0, tx_bps=500.0)
+            BandwidthSample(
+                iface="eth0", ts=float(i), rx_bytes=0, tx_bytes=0, rx_bps=1000.0, tx_bps=500.0
+            )
         )
     alerts = det.on_bandwidth_sample(
         BandwidthSample(iface="eth0", ts=6.0, rx_bytes=0, tx_bytes=0, rx_bps=10000.0, tx_bps=500.0)
@@ -106,7 +117,9 @@ def test_no_bandwidth_spike_for_normal_variation():
     det = AlertDetector(_cfg(bandwidth_spike_min_samples=5, bandwidth_spike_multiplier=3.0))
     for i in range(5):
         det.on_bandwidth_sample(
-            BandwidthSample(iface="eth0", ts=float(i), rx_bytes=0, tx_bytes=0, rx_bps=1000.0, tx_bps=500.0)
+            BandwidthSample(
+                iface="eth0", ts=float(i), rx_bytes=0, tx_bytes=0, rx_bps=1000.0, tx_bps=500.0
+            )
         )
     alerts = det.on_bandwidth_sample(
         BandwidthSample(iface="eth0", ts=6.0, rx_bytes=0, tx_bytes=0, rx_bps=1200.0, tx_bps=550.0)
@@ -115,6 +128,7 @@ def test_no_bandwidth_spike_for_normal_variation():
 
 
 # --- ARP spoof / MAC flap -----------------------------------------------------
+
 
 def test_no_alert_on_first_ever_sighting():
     det = AlertDetector(_cfg())

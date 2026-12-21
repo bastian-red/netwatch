@@ -67,7 +67,7 @@ def main() -> int:
         print(f"  {host.ip:<15} status={host.status}")
 
     print("\nProbing latency for a few ticks (watch for the host-down alert)...")
-    for i in range(4):
+    for _i in range(4):
         engine.probe_all()
         time.sleep(0.2)
 

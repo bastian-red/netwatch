@@ -25,7 +25,9 @@ def test_latency_sample_timeout_is_none():
 
 
 def test_bandwidth_sample_round_trip():
-    sample = BandwidthSample(iface="eth0", ts=1.0, rx_bytes=100, tx_bytes=50, rx_bps=1.0, tx_bps=2.0)
+    sample = BandwidthSample(
+        iface="eth0", ts=1.0, rx_bytes=100, tx_bytes=50, rx_bps=1.0, tx_bps=2.0
+    )
     assert sample.to_dict()["iface"] == "eth0"
 
 

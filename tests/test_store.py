@@ -43,7 +43,9 @@ def test_log_latency_and_history(tmp_path):
 
 def test_log_bandwidth_and_history(tmp_path):
     store = _store(tmp_path)
-    store.log_bandwidth(BandwidthSample(iface="eth0", ts=1.0, rx_bytes=100, tx_bytes=50, rx_bps=10.0, tx_bps=5.0))
+    store.log_bandwidth(
+        BandwidthSample(iface="eth0", ts=1.0, rx_bytes=100, tx_bytes=50, rx_bps=10.0, tx_bps=5.0)
+    )
     history = store.bandwidth_history("eth0")
     assert len(history) == 1
     assert history[0]["rx_bps"] == 10.0
@@ -52,7 +54,9 @@ def test_log_bandwidth_and_history(tmp_path):
 
 def test_log_alert_and_recent(tmp_path):
     store = _store(tmp_path)
-    store.log_alert(Alert(kind="host_down", severity="high", target="10.0.0.1", detail="down", ts=1.0))
+    store.log_alert(
+        Alert(kind="host_down", severity="high", target="10.0.0.1", detail="down", ts=1.0)
+    )
     alerts = store.recent_alerts()
     assert len(alerts) == 1
     assert alerts[0]["kind"] == "host_down"
@@ -65,7 +69,9 @@ def test_stats_aggregation(tmp_path):
     store.upsert_host(Host(ip="10.0.0.2", first_seen=1.0, last_seen=1.0, status="down"))
     store.log_latency(LatencySample(ip="10.0.0.1", ts=1.0, rtt_ms=10.0, method="tcp"))
     store.log_latency(LatencySample(ip="10.0.0.1", ts=2.0, rtt_ms=20.0, method="tcp"))
-    store.log_alert(Alert(kind="host_down", severity="high", target="10.0.0.2", detail="down", ts=1.0))
+    store.log_alert(
+        Alert(kind="host_down", severity="high", target="10.0.0.2", detail="down", ts=1.0)
+    )
 
     stats = store.stats()
     assert stats["total_hosts"] == 2

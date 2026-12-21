@@ -97,7 +97,9 @@ class NetWatch:
                 self.on_alert(alert)
 
     def discover(self) -> list[Host]:
-        hosts = self.scanner.scan(cidr=self.config.discovery.network_cidr, timeout=self.config.discovery.timeout)
+        hosts = self.scanner.scan(
+            cidr=self.config.discovery.network_cidr, timeout=self.config.discovery.timeout
+        )
         self._emit_alerts(self.detector.on_discovery(hosts))
         for host in hosts:
             self.hosts[host.ip] = host
@@ -107,7 +109,9 @@ class NetWatch:
         return hosts
 
     def probe_all(self) -> list[LatencySample]:
-        samples = self.prober.probe_many(list(self.hosts.keys()), timeout=self.config.monitor.timeout)
+        samples = self.prober.probe_many(
+            list(self.hosts.keys()), timeout=self.config.monitor.timeout
+        )
         for sample in samples:
             self.store.log_latency(sample)
             self._emit_alerts(self.detector.on_latency_sample(sample))

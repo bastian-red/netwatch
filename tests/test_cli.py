@@ -13,7 +13,9 @@ def test_build_parser_subcommand_defaults():
     assert args.method == "icmp"
     assert args.interval == 5.0
 
-    args = parser.parse_args(["attack", "arp-spoof", "--target-ip", "10.0.0.1", "--gateway-ip", "10.0.0.254"])
+    args = parser.parse_args(
+        ["attack", "arp-spoof", "--target-ip", "10.0.0.1", "--gateway-ip", "10.0.0.254"]
+    )
     assert args.target_ip == "10.0.0.1"
     assert args.i_understand_lab is False
 
@@ -24,10 +26,17 @@ def test_discover_against_static_hosts_file(tmp_path, capsys):
     out_file = tmp_path / "out.json"
     db_file = tmp_path / "netwatch.db"
 
-    exit_code = main([
-        "discover", "--static-hosts-file", str(hosts_file),
-        "--json", str(out_file), "--db", str(db_file),
-    ])
+    exit_code = main(
+        [
+            "discover",
+            "--static-hosts-file",
+            str(hosts_file),
+            "--json",
+            str(out_file),
+            "--db",
+            str(db_file),
+        ]
+    )
 
     assert exit_code == 0
     written = json.loads(out_file.read_text())

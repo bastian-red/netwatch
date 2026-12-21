@@ -1,5 +1,7 @@
 # netwatch
 
+[![CI](https://github.com/bastian-red/project010--netwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/bastian-red/project010--netwatch/actions/workflows/ci.yml)
+
 A real-time local-network monitoring dashboard: host discovery, latency and
 bandwidth monitoring, and heuristic alerting (host-down, latency/bandwidth
 spikes, ARP spoofing), backed by a SQLite time-series store and streamed live

@@ -20,7 +20,9 @@ from core.models import Alert, BandwidthSample, Host, LatencySample
 class AlertDetector:
     """Runs all heuristic detectors and emits :class:`Alert` objects."""
 
-    def __init__(self, config: Optional[DetectConfig] = None, clock: Callable[[], float] = time.time) -> None:
+    def __init__(
+        self, config: Optional[DetectConfig] = None, clock: Callable[[], float] = time.time
+    ) -> None:
         self.cfg = config or DetectConfig()
         self.clock = clock
 
@@ -41,7 +43,9 @@ class AlertDetector:
     def is_down(self, ip: str) -> bool:
         return self._down[ip]
 
-    def _maybe_alert(self, kind: str, severity: str, target: str, detail: str, ts: float) -> list[Alert]:
+    def _maybe_alert(
+        self, kind: str, severity: str, target: str, detail: str, ts: float
+    ) -> list[Alert]:
         # Severity is part of the cooldown key so an escalation (e.g. a low
         # one-time MAC change followed by a high-severity confirmed flap)
         # never gets swallowed by the cooldown of a lower-severity alert.
@@ -61,7 +65,9 @@ class AlertDetector:
             if self._miss_count[ip] == self.cfg.down_after_missed and not self._down[ip]:
                 self._down[ip] = True
                 alerts += self._maybe_alert(
-                    "host_down", "high", ip,
+                    "host_down",
+                    "high",
+                    ip,
                     f"{ip} missed {self.cfg.down_after_missed} consecutive probes",
                     sample.ts,
                 )
@@ -80,7 +86,9 @@ class AlertDetector:
             mean = sum(baseline) / len(baseline)
             if mean > 0 and sample.rtt_ms > mean * self.cfg.latency_spike_multiplier:
                 alerts += self._maybe_alert(
-                    "latency_spike", "medium", ip,
+                    "latency_spike",
+                    "medium",
+                    ip,
                     f"{ip} rtt {sample.rtt_ms:.1f}ms vs baseline {mean:.1f}ms",
                     sample.ts,
                 )
@@ -96,7 +104,9 @@ class AlertDetector:
             mean_rx = sum(rx_baseline) / len(rx_baseline)
             if mean_rx > 0 and sample.rx_bps > mean_rx * self.cfg.bandwidth_spike_multiplier:
                 alerts += self._maybe_alert(
-                    "bandwidth_spike", "medium", iface,
+                    "bandwidth_spike",
+                    "medium",
+                    iface,
                     f"{iface} rx {sample.rx_bps:.0f}bps vs baseline {mean_rx:.0f}bps",
                     sample.ts,
                 )
@@ -106,7 +116,9 @@ class AlertDetector:
             mean_tx = sum(tx_baseline) / len(tx_baseline)
             if mean_tx > 0 and sample.tx_bps > mean_tx * self.cfg.bandwidth_spike_multiplier:
                 alerts += self._maybe_alert(
-                    "bandwidth_spike", "medium", iface,
+                    "bandwidth_spike",
+                    "medium",
+                    iface,
                     f"{iface} tx {sample.tx_bps:.0f}bps vs baseline {mean_tx:.0f}bps",
                     sample.ts,
                 )
@@ -128,18 +140,23 @@ class AlertDetector:
                 last_mac = history[-1][1]
                 if last_mac != host.mac:
                     flapped_back = any(
-                        mac == host.mac and (now - ts) <= self.cfg.arp_flap_window for ts, mac in history
+                        mac == host.mac and (now - ts) <= self.cfg.arp_flap_window
+                        for ts, mac in history
                     )
                     if flapped_back:
                         alerts += self._maybe_alert(
-                            "arp_spoof", "high", host.ip,
+                            "arp_spoof",
+                            "high",
+                            host.ip,
                             f"{host.ip} MAC flapped back to {host.mac} within "
                             f"{self.cfg.arp_flap_window:.0f}s (possible ARP spoofing)",
                             now,
                         )
                     else:
                         alerts += self._maybe_alert(
-                            "arp_spoof", "low", host.ip,
+                            "arp_spoof",
+                            "low",
+                            host.ip,
                             f"{host.ip} MAC changed from {last_mac} to {host.mac}",
                             now,
                         )

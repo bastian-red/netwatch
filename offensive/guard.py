@@ -19,7 +19,7 @@ class LabGuardError(RuntimeError):
     """Raised when a target is outside the lab and the opt-in was not given."""
 
 
-def _resolve_ip(host: str) -> ipaddress._BaseAddress | None:
+def _resolve_ip(host: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
     try:
         return ipaddress.ip_address(host)
     except ValueError:

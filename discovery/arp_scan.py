@@ -10,22 +10,25 @@ what the CLI defaults, the eval suite, and every test use.
 from __future__ import annotations
 
 import time
-from typing import Callable, Optional, Sequence
+from typing import Any, Callable, Optional, Sequence
 
 from core.models import Host
 
 SweepFn = Callable[[str, float], list[tuple[str, str]]]
 
 
-def arp_sweep(cidr: str, timeout: float = 2.0, iface: Optional[str] = None) -> list[tuple[str, str]]:
+def arp_sweep(
+    cidr: str, timeout: float = 2.0, iface: Optional[str] = None
+) -> list[tuple[str, str]]:
     """Broadcast an ARP request across ``cidr`` and collect (ip, mac) replies.
 
     Needs raw-socket privileges (root or CAP_NET_RAW).
     """
-    from scapy.all import ARP, Ether, srp
+    from scapy.layers.l2 import ARP, Ether
+    from scapy.sendrecv import srp
 
     request = Ether(dst="ff:ff:ff:ff:ff:ff") / ARP(pdst=cidr)
-    kwargs = {"timeout": timeout, "verbose": False}
+    kwargs: dict[str, Any] = {"timeout": timeout, "verbose": False}
     if iface:
         kwargs["iface"] = iface
     answered, _ = srp(request, **kwargs)

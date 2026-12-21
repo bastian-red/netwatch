@@ -3,8 +3,8 @@ import pytest
 from offensive.arp_spoof import build_arp_reply, spoof
 from offensive.guard import LabGuardError, is_lab_target, require_lab_target
 
-
 # --- guard.py ------------------------------------------------------------
+
 
 def test_loopback_is_lab_target():
     assert is_lab_target("127.0.0.1") is True
@@ -35,10 +35,13 @@ def test_require_lab_target_override_bypasses_guard():
 
 # --- arp_spoof.py: pure packet building -----------------------------------
 
+
 def test_build_arp_reply_fields():
     pkt = build_arp_reply(
-        dst_ip="192.168.1.10", dst_mac="aa:aa:aa:aa:aa:01",
-        spoof_ip="192.168.1.1", spoof_mac="de:ad:be:ef:00:01",
+        dst_ip="192.168.1.10",
+        dst_mac="aa:aa:aa:aa:aa:01",
+        spoof_ip="192.168.1.1",
+        spoof_mac="de:ad:be:ef:00:01",
     )
     arp = pkt.payload
     assert pkt.dst == "aa:aa:aa:aa:aa:01"
@@ -50,6 +53,7 @@ def test_build_arp_reply_fields():
 
 
 # --- arp_spoof.py: guard refuses before any network call -------------------
+
 
 def test_spoof_refuses_non_lab_target_without_override():
     with pytest.raises(LabGuardError):

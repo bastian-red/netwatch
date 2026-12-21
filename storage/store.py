@@ -94,7 +94,14 @@ class NetwatchStore:
             self._conn.execute(
                 "INSERT INTO bandwidth_samples (iface, ts, rx_bytes, tx_bytes, rx_bps, tx_bps)"
                 " VALUES (?, ?, ?, ?, ?, ?)",
-                (sample.iface, sample.ts, sample.rx_bytes, sample.tx_bytes, sample.rx_bps, sample.tx_bps),
+                (
+                    sample.iface,
+                    sample.ts,
+                    sample.rx_bytes,
+                    sample.tx_bytes,
+                    sample.rx_bps,
+                    sample.tx_bps,
+                ),
             )
             self._conn.commit()
 

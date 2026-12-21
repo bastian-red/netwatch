@@ -1,3 +1,6 @@
 -r requirements.txt
 pytest==9.1.1
 playwright==1.61.0
+# Lint and type checks (CI runs them too).
+ruff==0.17.8
+mypy==2.5.0

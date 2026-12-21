@@ -40,5 +40,7 @@ def test_static_host_also_seen_in_sweep_is_deduped_and_gets_mac():
 
 
 def test_no_cidr_and_no_static_hosts_returns_empty():
-    scanner = ArpScanner(sweep_fn=lambda cidr, timeout: (_ for _ in ()).throw(AssertionError("should not be called")))
+    scanner = ArpScanner(
+        sweep_fn=lambda cidr, timeout: (_ for _ in ()).throw(AssertionError("should not be called"))
+    )
     assert scanner.scan(cidr=None) == []

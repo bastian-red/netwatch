@@ -18,8 +18,12 @@ import threading
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from flask import Flask, jsonify, request  # noqa: E402
-from flask import render_template  # noqa: E402
+from flask import (  # noqa: E402
+    Flask,
+    jsonify,
+    render_template,  # noqa: E402
+    request,
+)
 from flask_socketio import SocketIO  # noqa: E402
 
 from core.config import DetectConfig, DiscoveryConfig, MonitorConfig, NetwatchConfig  # noqa: E402
@@ -68,9 +72,9 @@ class Session:
 
     def drain(self) -> tuple[list, list, list, list]:
         with self.lock:
-            h, l, b, a = self.hosts_buf, self.latency_buf, self.bandwidth_buf, self.alerts_buf
+            drained = (self.hosts_buf, self.latency_buf, self.bandwidth_buf, self.alerts_buf)
             self.hosts_buf, self.latency_buf, self.bandwidth_buf, self.alerts_buf = [], [], [], []
-            return h, l, b, a
+            return drained
 
     def stop_requested(self) -> bool:
         return self._stop
@@ -172,8 +176,10 @@ def monitor_start():
         try:
             engine.run_forever(stop_flag=session.stop_requested)
         except PermissionError as exc:  # pragma: no cover - environment dependent
-            session._buffer(session.alerts_buf, {"kind": "error", "severity": "high",
-                                                  "target": "-", "detail": str(exc), "ts": 0.0})
+            session._buffer(
+                session.alerts_buf,
+                {"kind": "error", "severity": "high", "target": "-", "detail": str(exc), "ts": 0.0},
+            )
         finally:
             session.running = False
 

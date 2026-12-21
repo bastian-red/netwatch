@@ -117,14 +117,22 @@ def _cmd_attack_arp_spoof(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="netwatch: local network monitoring dashboard CLI.")
+    parser = argparse.ArgumentParser(
+        description="netwatch: local network monitoring dashboard CLI."
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_discover = sub.add_parser("discover", help="one-shot host discovery")
-    p_discover.add_argument("--cidr", help="subnet to ARP-sweep, e.g. 192.168.1.0/24 (needs privileges)")
-    p_discover.add_argument("--static-hosts-file", help="JSON file with a list of IPs (no privileges needed)")
+    p_discover.add_argument(
+        "--cidr", help="subnet to ARP-sweep, e.g. 192.168.1.0/24 (needs privileges)"
+    )
+    p_discover.add_argument(
+        "--static-hosts-file", help="JSON file with a list of IPs (no privileges needed)"
+    )
     p_discover.add_argument("--json", help="write discovered hosts to this JSON file")
-    p_discover.add_argument("--db", help="SQLite path to persist discovered hosts (default: data/netwatch.db)")
+    p_discover.add_argument(
+        "--db", help="SQLite path to persist discovered hosts (default: data/netwatch.db)"
+    )
     p_discover.set_defaults(func=_cmd_discover)
 
     p_monitor = sub.add_parser("monitor", help="continuously discover, probe, and detect")
@@ -135,7 +143,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_monitor.add_argument("--tcp-port", type=int, default=80)
     p_monitor.add_argument("--interval", type=float, default=5.0)
     p_monitor.add_argument("--iface", help="interface for bandwidth sampling; default is all")
-    p_monitor.add_argument("--duration", type=float, default=None, help="stop after N seconds (default: forever)")
+    p_monitor.add_argument(
+        "--duration", type=float, default=None, help="stop after N seconds (default: forever)"
+    )
     p_monitor.add_argument("--db", help="SQLite path (default: data/netwatch.db)")
     p_monitor.add_argument("--stats", action="store_true", help="print summary stats on exit")
     p_monitor.set_defaults(func=_cmd_monitor)
@@ -152,7 +162,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_spoof.add_argument("--iface", default=None)
     p_spoof.add_argument("--duration", type=float, default=10.0)
     p_spoof.add_argument(
-        "--i-understand-lab", action="store_true",
+        "--i-understand-lab",
+        action="store_true",
         help="allow targeting a non-lab host (authorized tests only)",
     )
     p_spoof.set_defaults(func=_cmd_attack_arp_spoof)

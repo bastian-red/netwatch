@@ -69,7 +69,9 @@ def generate_uptime(
                 down = False
             expected_down.append(down)
 
-        hosts.append({"ip": ip, "rtts": rtts, "expected_down": expected_down, "interval": tick_interval})
+        hosts.append(
+            {"ip": ip, "rtts": rtts, "expected_down": expected_down, "interval": tick_interval}
+        )
 
     return hosts
 
@@ -100,7 +102,11 @@ def generate_arp(
             # which the flap-window heuristic will genuinely miss.
             slow = rng.random() < malicious_slow_rate
             window_scans = max(1, int(flap_window / scan_interval))
-            period = rng.randint(window_scans + 2, window_scans + 5) if slow else rng.randint(2, window_scans - 1)
+            period = (
+                rng.randint(window_scans + 2, window_scans + 5)
+                if slow
+                else rng.randint(2, window_scans - 1)
+            )
             entries = []
             current = mac_a
             for s in range(scans):
@@ -116,13 +122,17 @@ def generate_arp(
                 # the flap window and looks identical to a real spoof.
                 switch_at = rng.randint(scans // 3, 2 * scans // 3)
                 window_scans = max(1, int(flap_window / scan_interval) - 1)
-                entries = [(s * scan_interval, mac_a if s < switch_at else mac_b) for s in range(scans)]
+                entries = [
+                    (s * scan_interval, mac_a if s < switch_at else mac_b) for s in range(scans)
+                ]
                 flap_back_at = min(scans - 1, switch_at + window_scans)
                 entries[flap_back_at] = (flap_back_at * scan_interval, mac_a)
             elif reassigns:
                 # One-time reassignment with no flap-back, e.g. a DHCP renewal.
                 switch_at = rng.randint(scans // 3, 2 * scans // 3)
-                entries = [(s * scan_interval, mac_a if s < switch_at else mac_b) for s in range(scans)]
+                entries = [
+                    (s * scan_interval, mac_a if s < switch_at else mac_b) for s in range(scans)
+                ]
             else:
                 entries = [(s * scan_interval, mac_a) for s in range(scans)]
 
