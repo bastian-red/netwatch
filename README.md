@@ -128,6 +128,17 @@ feed update live over WebSockets.
 The dashboard loads Socket.IO and Chart.js from public CDNs, so the browser
 needs internet access for those two assets.
 
+### Docker
+
+```bash
+docker compose up --build        # then open http://127.0.0.1:5000
+```
+
+The dashboard runs under gunicorn as an unprivileged user with every capability dropped, and
+the port is published on loopback only. Use a static host list with the TCP probe: ARP and
+ICMP need raw sockets, and bandwidth is the container's own interface, not the host's. For
+those, use the local install.
+
 ## Privileges
 
 | Path | Needs root / CAP_NET_RAW? |
